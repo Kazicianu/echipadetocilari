@@ -9,6 +9,7 @@
  * default 1200x630 one, with a `summary_large_image` card.
  */
 import { upsertMeta } from './html.mjs';
+import { visibleArticleDates } from './schema.mjs';
 import { defaultOgImage, ogImagePath, ogImageSize, ogPages } from './og-pages.mjs';
 
 export const fallbackOgImage = defaultOgImage;
@@ -17,7 +18,7 @@ const ogByPage = new Map(ogPages.map((entry) => [entry.page, entry]));
 
 const ownHosts = new Set(['echipadetocilari.ro', 'www.echipadetocilari.ro']);
 const staleMeta =
-  /<meta\s+[^>]*(?:property=["'](?:og:updated_time|article:[\w:]+)["']|name=["']twitter:(?:label|data)\d+["'])[^>]*>\s*/gi;
+  /[ \t]*<meta\s+[^>]*(?:property=["'](?:og:updated_time|article:[\w:]+)["']|name=["']twitter:(?:label|data)\d+["'])[^>]*>\s*/gi;
 const ownImageMeta =
   /[ \t]*<meta\s+[^>]*(?:property=["']og:image(?::\w+)?["']|name=["']twitter:image(?::alt)?["'])[^>]*>[ \t]*(?:\r?\n)?/gi;
 const imageMeta =
@@ -47,9 +48,11 @@ function setImage(html, image) {
  * @param {string} opts.locale   ro_RO or en_US
  */
 export function normalizeSocialMeta(html, { site, pageUrl, locale }) {
+  // Blog articles carry a byline with visible dates; only they become og:type article.
+  const articleDates = visibleArticleDates(html);
   html = html.replace(staleMeta, '');
   html = upsertMeta(html, 'property="og:locale"', locale);
-  html = upsertMeta(html, 'property="og:type"', 'website');
+  html = upsertMeta(html, 'property="og:type"', articleDates ? 'article' : 'website');
   html = html.replace(imageMeta, (_m, start, value, end) => `${start}${absoluteUrl(value, site, pageUrl)}${end}`);
 
   const entry = ogByPage.get(pageUrl);
@@ -63,6 +66,11 @@ export function normalizeSocialMeta(html, { site, pageUrl, locale }) {
     });
   } else if (!/<meta\s+[^>]*property=["']og:image["']/i.test(html)) {
     html = setImage(html, { url: `${site}${defaultOgImage.path}`, ...defaultOgImage });
+  }
+  if (articleDates) {
+    const iso = (date) => `${date}T09:00:00+02:00`;
+    html = upsertMeta(html, 'property="article:published_time"', iso(articleDates.datePublished));
+    html = upsertMeta(html, 'property="article:modified_time"', iso(articleDates.dateModified));
   }
   return html;
 }

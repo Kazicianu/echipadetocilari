@@ -157,6 +157,7 @@ function schemasFor(urlPath, meta, html) {
     webPage({
       site: SITE, lang: 'ro', url: urlPath, name: meta.title, description: meta.description,
       dateModified: visibleDateModified(html) || articleDates?.dateModified,
+      breadcrumb: Boolean(route?.blogArticle) || urlPath === '/blog/',
     }),
   ];
 
