@@ -135,7 +135,7 @@
 .ect-page.ect-page--creare-site-web .csw-pcard__from { font-size: 14px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
 .ect-page.ect-page--creare-site-web .csw-pcard__price { font-size: 40px; line-height: 46px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); white-space: nowrap; }
 .ect-page.ect-page--creare-site-web .csw-pcard__body { display: flex; flex-direction: column; flex: 1; padding: 16px 14px 12px; border-radius: 20px 20px 20px 48px; }
-.ect-page.ect-page--creare-site-web .csw-pcard__for { font-size: 14.5px; line-height: 21px; color: var(--ink-muted); }
+.ect-page.ect-page--creare-site-web .csw-pcard__for { font-size: 14.5px; line-height: 21px; color: var(--ink-muted); text-wrap: pretty; }
 .ect-page.ect-page--creare-site-web .csw-pcard__spec { margin-top: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); }
 .ect-page.ect-page--creare-site-web .csw-pcard__spec > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 8px; padding: 7px 0; font-size: 13.5px; line-height: 20px; }
 .ect-page.ect-page--creare-site-web .csw-pcard__spec > div + div { border-top: 1px solid var(--line); }
