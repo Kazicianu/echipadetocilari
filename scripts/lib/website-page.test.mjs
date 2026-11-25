@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { roPageMeta } from '../i18n/meta-ro.mjs';
+import { websiteDesignDictionary } from '../i18n/website-design.mjs';
 
 const read = file => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 const page = read('legacy-mirror/creare-site-web/index.html');
@@ -41,11 +42,35 @@ test('four price cards carry the approved prices, labels and CTAs', () => {
   assert.ok(/\bcsw-pcard--on\b/.test(classes[2]) && !/--x\b/.test(classes[2]));
   assert.ok(/\bcsw-pcard--x\b/.test(classes[3]));
   assert.ok(!/--on\b|--x\b/.test(classes[0]) && !/--on\b|--x\b/.test(classes[1]));
+  assert.deepEqual(cards.map(card => count(card.match(/<ul class="csw-pcard__list">[\s\S]*?<\/ul>/)?.[0] ?? '', /<li\b/g)), [4, 3, 3, 3]);
   for (const card of cards) {
-    assert.equal(count(card.match(/<ul class="csw-pcard__list">[\s\S]*?<\/ul>/)?.[0] ?? '', /<li\b/g), 6);
     assert.match(card, /<a class="csw-pcard__cta" href="#formular_contact_bottom"[^>]*data-prefill="[^"]+"/);
+    const spec = card.match(/<dl class="csw-pcard__spec">[\s\S]*?<\/dl>/)?.[0] ?? '';
+    assert.ok(spec, 'the card has its key facts');
+    assert.deepEqual([...spec.matchAll(/<dt>([\s\S]*?)<\/dt>/g)].map(m => text(m[1])), ['Pagini', 'Livrare', 'Revizii', 'Garanție']);
+    assert.equal(count(spec, /<dd>/g), 4);
+    assert.doesNotMatch(card, /csw-pcard__meta/);
   }
+  assert.deepEqual(cards.map(card => text(card.match(/<p class="csw-pcard__plus">([\s\S]*?)<\/p>/)?.[1] ?? '')), ['Primești:', 'Tot ce are Landing, plus:', 'Tot ce are Prezentare, plus:', 'Tot ce are Business, plus:']);
+  for (const card of cards) assert.match(card, /<p class="csw-pcard__plus">[^<]*<\/p>\s*<ul class="csw-pcard__list">/);
   assert.deepEqual(cards.map(card => card.match(/data-package="([^"]+)"/)?.[1]), ['Landing', 'Prezentare', 'Business', 'Custom']);
+});
+
+test('the price note states the VAT, the separate costs and the indicative timelines, and no price is called final', () => {
+  const prices = section('preturi');
+  const note = prices.match(/<ul class="csw-pnote">[\s\S]*?<\/ul>/)?.[0] ?? '';
+  assert.ok(note, 'the price note exists');
+  assert.equal(count(note, /<li\b/g), 3);
+  const noteText = text(note);
+  for (const phrase of ['Nu se adaugă TVA.', 'Separat plătești', 'Termenele sunt orientative.']) assert.ok(noteText.includes(phrase), phrase);
+  const copy = text(main);
+  for (const phrase of ['Prețuri finale', 'prețuri finale', 'prețurile afișate sunt finale', 'preț e final']) assert.ok(!copy.includes(phrase), phrase);
+});
+
+test('the hero trust marks say that no VAT is added', () => {
+  const marks = [...(main.match(/<ul class="csw-trust">[\s\S]*?<\/ul>/)?.[0] ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => text(m[1]));
+  assert.equal(marks.length, 3);
+  assert.equal(marks[1], 'Nu se adaugă TVA');
 });
 
 test('the Romanian meta names the three entry prices and matches the page', () => {
@@ -57,7 +82,15 @@ test('the Romanian meta names the three entry prices and matches the page', () =
   assert.ok(page.includes(`<meta name="description" content="${description}">`));
 });
 
-test('the comparison matrix has four tabs, one selected, and 17 data rows', () => {
+test('the comparison is a closed details element with four tabs, one selected, and 16 data rows', () => {
+  const details = main.match(/<details class="csw-cmp"([^>]*)>([\s\S]*?)<\/details>/)?.[0] ?? '';
+  assert.ok(details, 'the comparison is a details element');
+  assert.doesNotMatch(details.match(/^<details[^>]*>/)[0], /\sopen\b|data-active/);
+  assert.match(details, /<summary class="csw-cmp__sumr">\s*<h3 class="csw-cmp__t">Compară pachetele, rând cu rând<\/h3>/);
+  const table = details.match(/<table class="csw-cmp__table">[\s\S]*?<\/table>/)?.[0] ?? '';
+  assert.ok(text(table).includes('Termen orientativ de livrare'));
+  assert.ok(!text(table).includes('Proprietate cod, domeniu, conturi'));
+  assert.match(details, /<\/table>[\s\S]*?<p class="csw-cmp__all">/);
   const tabs = [...main.matchAll(/<button\b[^>]*role="tab"[^>]*>([\s\S]*?)<\/button>/gi)];
   assert.deepEqual(tabs.map(([, label]) => text(label)), ['Landing', 'Prezentare', 'Business', 'Custom']);
   assert.equal(tabs.filter(([tag]) => /aria-selected="true"/.test(tag)).length, 1);
@@ -68,7 +101,7 @@ test('the comparison matrix has four tabs, one selected, and 17 data rows', () =
   const body = main.match(/<table class="csw-cmp__table">[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? '';
   const rows = [...body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].filter(([tag]) => !/csw-cmp__grp/.test(tag));
   assert.equal(count(body, /<tr class="csw-cmp__grp"/g), 4);
-  assert.equal(rows.length, 17);
+  assert.equal(rows.length, 16);
   for (const [, inner] of rows) assert.deepEqual([...inner.matchAll(/<td data-p="([lpbc])"/g)].map(m => m[1]), ['l', 'p', 'b', 'c']);
 });
 
@@ -100,24 +133,29 @@ test('the deliverables show six items and the AI readiness block', () => {
 test('the process has five steps and the fit section links to the next services', () => {
   const proc = section('proces');
   assert.equal(count(proc, /<li class="csw-step">/g), 5);
+  assert.doesNotMatch(proc, /csw-proc__total/);
+  assert.ok(!text(proc).includes('Durata totală'));
   const fit = section('potrivit');
   for (const href of ['/administrare-site/', '/servicii-seo/', '/agentie-google-ads/', '/agentie-facebook-ads/']) {
     assert.ok(fit.includes(`href="${href}"`), href);
   }
 });
 
-test('the price section has the bridge links, the modules and the three instalments', () => {
+test('the modules section has the bridge links, the modules and the three instalments', () => {
   const prices = section('preturi');
-  assert.match(prices, /<a href="\/creare-magazin-online\/">[\s\S]*?1\.490(&nbsp;| )€/);
-  assert.match(prices, /<a href="\/dezvoltare-aplicatii\/">[\s\S]*?4\.900(&nbsp;| )€/);
-  const extras = text(prices.match(/<div class="csw-extras">[\s\S]*?<\/ul>/)?.[0] ?? '');
+  for (const cls of ['csw-extras', 'csw-pay', 'csw-bridge']) assert.ok(!prices.includes(cls), `${cls} is not in the prices section`);
+  const modules = section('module');
+  assert.ok(modules, 'the modules section exists');
+  assert.match(modules, /<a href="\/creare-magazin-online\/">[\s\S]*?1\.490(&nbsp;| )€/);
+  assert.match(modules, /<a href="\/dezvoltare-aplicatii\/">[\s\S]*?4\.900(&nbsp;| )€/);
+  const extras = text(modules.match(/<div class="csw-extras">[\s\S]*?<\/ul>/)?.[0] ?? '');
   for (const price of ['79 €', '290 €', '190 €', '120 €', '69 €', '150 €']) assert.ok(extras.includes(price), price);
-  const pay = [...(prices.match(/<ol class="csw-pay__bar">[\s\S]*?<\/ol>/)?.[0] ?? '').matchAll(/<b>([^<]+)<\/b>/g)].map(m => m[1]);
+  const pay = [...(modules.match(/<ol class="csw-pay__bar">[\s\S]*?<\/ol>/)?.[0] ?? '').matchAll(/<b>([^<]+)<\/b>/g)].map(m => m[1]);
   assert.deepEqual(pay, ['50%', '25%', '25%']);
 });
 
 test('the sections come in the approved order and the old ids are gone', () => {
-  const order = ['de-ce-cod', 'preturi', 'proiecte', 'livrabile', 'proces', 'potrivit', 'intrebari'];
+  const order = ['de-ce-cod', 'preturi', 'proiecte', 'module', 'livrabile', 'proces', 'potrivit', 'intrebari'];
   const positions = order.map(id => main.search(new RegExp(`\\sid="${id}"`)));
   assert.ok(positions.every(pos => pos > 0), 'all sections exist');
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
@@ -125,7 +163,7 @@ test('the sections come in the approved order and the old ids are gone', () => {
   for (const id of ['pe-scurt', 'cum-lucram', 'tipuri', 'ce-include', 'pasi', 'alegere']) assert.equal(count(page, new RegExp(`\\sid="${id}"`, 'g')), 0, `#${id} removed`);
   assert.equal(count(main, /class="csw-band"/g), 1);
   const band = main.indexOf('class="csw-band"');
-  assert.ok(main.indexOf('id="preturi"') < band && band < main.indexOf('id="proiecte"'), 'the band sits between prices and projects');
+  assert.ok(main.indexOf('id="module"') < band && band < main.indexOf('id="livrabile"'), 'the band sits between the modules and the deliverables');
 });
 
 test('the FAQ has ten native accordion items, the first one open', () => {
@@ -153,4 +191,10 @@ test('the page avoids forbidden characters, wording and leftovers', () => {
   assert.doesNotMatch(page, /headless/i);
   assert.doesNotMatch(page, /[şţ]/);
   assert.doesNotMatch(main, /\{\{|mk-|\/_blob\//);
+});
+
+test('every English dictionary key still points at text on the page', () => {
+  const source = page.replace(/\r\n/g, '\n');
+  const orphans = websiteDesignDictionary.map(([ro]) => ro).filter(ro => !source.includes(ro));
+  assert.deepEqual(orphans, []);
 });

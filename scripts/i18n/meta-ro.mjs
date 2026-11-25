@@ -16,7 +16,7 @@ export const roPageMeta = {
   '/creare-site-web/': {
     title: 'Creare site web: 4 pachete de la 299 € | Echipa de Tocilari',
     description:
-      'Creare site web scris direct în cod: Landing de la 299 €, Prezentare de la 590 €, Business de la 1.090 €. Prețuri finale și consultație gratuită.',
+      'Creare site web scris direct în cod: Landing de la 299 €, Prezentare de la 590 €, Business de la 1.090 €. Prețuri: nu se adaugă TVA. Consultație gratuită.',
   },
   '/creare-magazin-online/': {
     title: 'Creare magazin online de la 1.490 € | Echipa de Tocilari',

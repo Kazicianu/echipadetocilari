@@ -1574,7 +1574,7 @@ export const enPageMeta = {
   '/en/website-design/': {
     title: 'Website Design: 4 Packages from €299 | Echipa de Tocilari',
     description:
-      'Website design in Bucharest, written in code: Landing from €299, Brochure from €590, Business from €1,090. Final prices, free consultation.',
+      'Website design in Bucharest, written in code: Landing from €299, Brochure from €590, Business from €1,090. No VAT added. Free consultation.',
   },
   '/en/seo-services/': {
     title: 'SEO and AI Services: From €299 | Echipa de Tocilari',

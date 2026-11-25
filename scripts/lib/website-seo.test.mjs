@@ -42,8 +42,35 @@ test('three "de la" cards become minPrice offers and the custom project has no p
   assert.ok(!Object.hasOwn(custom, 'priceSpecification'));
   assert.equal(custom.itemOffered['@type'], 'Service');
   assert.equal(custom.itemOffered.name, 'Creare site web: Proiect custom');
-  assert.match(custom.itemOffered.description, /Proiect custom: Unu, Doi./);
+  assert.equal(custom.itemOffered.description, 'Pentru Proiect custom. Unu; Doi.');
   assert.deepEqual(custom.itemOffered.provider, { '@id': `${options.site}/#organization` });
+});
+
+test('the fact rows and the list label of a card reach the offer description', () => {
+  const detailed = `<article class="csw-pcard">
+    <h3 class="csw-pcard__title">Landing</h3>
+    <p class="csw-pcard__for">Pentru o campanie.</p>
+    <p class="csw-pcard__from">de la</p>
+    <p class="csw-pcard__price">299&nbsp;€</p>
+    <dl class="csw-pcard__spec">
+      <div><dt>Pagini</dt><dd>1, cu 6-8 secțiuni</dd></div>
+      <div><dt>Revizii</dt><dd>1 rundă</dd></div>
+      <div><dt>Garanție</dt><dd>14 zile<small>corectăm erorile</small></dd></div>
+    </dl>
+    <p class="csw-pcard__plus">Primești:</p>
+    <ul class="csw-pcard__list"><li><svg viewBox="0 0 24 24"><path d="M5 12"></path></svg><span>Unu</span></li><li>Doi</li></ul>
+    <a href="#contact">Cere ofertă</a>
+  </article>`;
+  const [offer] = catalog(page(detailed)).itemListElement;
+  assert.equal(
+    offer.itemOffered.description,
+    'Pentru o campanie. Pagini: 1, cu 6-8 secțiuni. Revizii: 1 rundă. Garanție: 14 zile (corectăm erorile). Primești: Unu; Doi.',
+  );
+});
+
+test('a card without fact rows or a label still needs its bullet list', () => {
+  const bare = card({ title: 'A', price: '299 €' }).replace(/<ul[\s\S]*?<\/ul>/, '');
+  assert.throws(() => catalog(page(bare)), /csw-pcard__list/);
 });
 
 test('unknown qualifiers and mismatched custom pricing throw', () => {

@@ -34,13 +34,45 @@ function field(content, tag, className) {
   return text;
 }
 
-/** The card's bullet points, joined as a readable list. */
+/** The card's bullet points. */
 function listItems(content) {
   const list = [...content.matchAll(/<ul\b([^>]*)>([\s\S]*?)<\/ul>/gi)]
     .find(([, attributes]) => hasClass(attributes, 'csw-pcard__list'))?.[2];
   const items = list ? [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(([, li]) => plainText(li)).filter(Boolean) : [];
   if (!items.length) throw new Error('Website pricing is missing its visible csw-pcard__list field.');
-  return items.join(', ');
+  return items;
+}
+
+/** The card's fact rows ("Pagini: 1, cu 6-8 secțiuni"); a <small> note goes in brackets. Cards without the list give none. */
+function specSentences(content) {
+  const spec = [...content.matchAll(/<dl\b([^>]*)>([\s\S]*?)<\/dl>/gi)]
+    .find(([, attributes]) => hasClass(attributes, 'csw-pcard__spec'))?.[2];
+  if (!spec) return [];
+  const sentences = [];
+  for (const [, term, detail] of spec.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/gi)) {
+    const note = plainText(detail.match(/<small\b[^>]*>([\s\S]*?)<\/small>/i)?.[1] ?? '');
+    const value = plainText(detail.replace(/<small\b[^>]*>[\s\S]*?<\/small>/gi, ''));
+    if (plainText(term) && value) sentences.push(`${plainText(term)}: ${value}${note ? ` (${note})` : ''}.`);
+  }
+  return sentences;
+}
+
+/** The label above the bullet list ("Primești:"), when the card has one. */
+function listLabel(content) {
+  const label = [...content.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)]
+    .find(([, attributes]) => hasClass(attributes, 'csw-pcard__plus'))?.[2];
+  return label ? plainText(label) : '';
+}
+
+/** One description built only from the card's visible text: audience, fact rows, then the bullet points. */
+function offerDescription(content) {
+  const items = listItems(content).join('; ');
+  const label = listLabel(content);
+  return [
+    `${field(content, 'p', 'csw-pcard__for').replace(/\.$/, '')}.`,
+    ...specSentences(content),
+    label ? `${label} ${items}.` : `${items}.`,
+  ].join(' ');
 }
 
 /** Romanian price formatting is decoded, never copied as a decimal JSON-LD price. */
@@ -88,7 +120,7 @@ export function websiteOfferCatalog({ html, site, url, serviceName }) {
       itemOffered: {
         '@type': 'Service',
         name: `${serviceName}: ${name}`,
-        description: `${field(content, 'p', 'csw-pcard__for').replace(/\.$/, '')}: ${listItems(content)}.`,
+        description: offerDescription(content),
         provider: { '@id': orgId(site) },
       },
     });
