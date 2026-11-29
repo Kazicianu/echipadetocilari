@@ -372,6 +372,30 @@
   #top { --padding-right: 5%; }
 }
 
+/* Keep the four-item menu pill clear of the logo and RO | EN switch on narrow tablets. */
+@media (min-width: 768px) and (max-width: 960px) {
+  #top {
+    --padding-left: 20px;
+    --padding-right: 20px;
+  }
+
+  #top > .e-con-inner { column-gap: 10px; }
+
+  #top .elementor-nav-menu--main > .elementor-nav-menu > li > .elementor-item {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+
+  #top .elementor-element-682f9a60 { gap: 10px; }
+
+  #top .elementor-element-682f9a60 .elementor-button {
+    min-width: 0;
+    padding-inline: 16px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #top .ect-svc-link,
   #top .ect-svc-icon,
