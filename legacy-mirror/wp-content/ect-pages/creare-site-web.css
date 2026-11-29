@@ -564,6 +564,11 @@ body:has(.ect-page--creare-site-web) .ect-shared-contact .elementor-shape-top .e
   .ect-page.ect-page--creare-site-web .csw-cmp__table tbody tr:not(.csw-cmp__grp):hover > * { background: var(--field); }
   .ect-page.ect-page--creare-site-web .csw-cmp__grp th { padding: 26px 16px 12px; border-radius: 0; border-top: 1px solid var(--line); }
   .ect-page.ect-page--creare-site-web .csw-more { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: stretch; margin-top: 36px; }
+  .ect-page.ect-page--creare-site-web .csw-extras { display: flex; flex-direction: column; }
+  .ect-page.ect-page--creare-site-web .csw-extras ul { flex: 1; display: flex; flex-direction: column; }
+  .ect-page.ect-page--creare-site-web .csw-extras li { flex: 1; align-content: center; }
+  .ect-page.ect-page--creare-site-web .csw-extras li:last-child { padding-bottom: 0; }
+  .ect-page.ect-page--creare-site-web .csw-side { grid-template-rows: 1fr auto; align-content: stretch; }
   .ect-page.ect-page--creare-site-web .csw-extras, .ect-page.ect-page--creare-site-web .csw-pay { padding: 30px 32px; }
   .ect-page.ect-page--creare-site-web .csw-band { padding-top: 96px; }
   .ect-page.ect-page--creare-site-web .csw-band__in { grid-template-columns: minmax(0, 1fr) auto 210px; align-items: center; gap: 36px; padding: 40px 0 40px 52px; }
