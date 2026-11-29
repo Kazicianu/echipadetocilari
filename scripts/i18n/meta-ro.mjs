@@ -102,6 +102,16 @@ export const roPageMeta = {
     description:
       'Cât costă mentenanța unui site în România: abonamente de la 50 € la 100 €/lună (Starter, Premium, Advanced), tarife pe oră și ce verifici într-un contract.',
   },
+  '/blog/cat-costa-google-ads/': {
+    title: 'Cât costă Google Ads în 2027: buget și onorariu | Echipa de Tocilari',
+    description:
+      'Cât costă Google Ads în 2027 în România: bugetul plătit către Google separat de onorariul agenției (260, 350 sau 500 €/lună), CPC și plafonul 30,4x.',
+  },
+  '/blog/cat-costa-o-aplicatie-mobila/': {
+    title: 'Cât costă o aplicație mobilă în 2027: prețuri | Echipa de Tocilari',
+    description:
+      'Cât costă o aplicație mobilă iOS și Android în 2027: Start de la 4.900 €, Business de la 9.900 €, Avansat de la 19.900 €, plus conturi Apple și Google.',
+  },
   '/politica-de-confidentialitate/': {
     title: 'Politica de confidențialitate și cookie-uri | Echipa de Tocilari',
     description:

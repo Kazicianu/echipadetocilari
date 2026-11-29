@@ -47,13 +47,13 @@ Pornește un server static din rădăcina repo-ului și deschide `/docs/ui/blog/
 
 După critica `/impeccable critique /blog/` din 24.11.2026 (25/40), utilizatorul a decis ca pagina să arate doar ghidurile publicate. Ce s-a schimbat în `legacy-mirror/blog/index.html` și `blog.css`:
 
-- Cele 6 carduri „În pregătire” au fost scoase. Un ghid intră în grilă doar după ce e publicat. Titlurile planificate, cu tema lor:
-  - Ce înseamnă SEO și cum aduce clienți unui site de firmă (SEO și AI, ghid pilon)
-  - Cum promovezi o afacere online: canale și ordine (Strategie)
-  - Promovare pe Instagram: reclame plătite sau postări organice (Facebook și Instagram Ads)
-  - Cât costă Google Ads: buget, cost pe click și onorariul agenției (Google Ads)
-  - Cât costă o aplicație mobilă și de ce diferă ofertele (Aplicații)
-  - Cât costă un site web în România în 2027: prețuri și ce influențează costul (Creare site web)
+- Cele 6 carduri „În pregătire” au fost scoase pe 24.11.2026; un ghid intră în grilă doar după ce e publicat. Toate cele 6 titluri planificate inițial sunt acum publicate (alături de primele 3 și de ghidul de mentenanță, total 10 ghiduri care acoperă toate cele 7 servicii + Strategie):
+  - Ce înseamnă SEO și cum aduce clienți unui site de firmă (`/blog/ce-inseamna-seo/`)
+  - Cum promovezi o afacere online: canale și ordine (`/blog/cum-promovezi-o-afacere-online/`)
+  - Promovare pe Instagram: reclame plătite sau postări organice (`/blog/promovare-pe-instagram-reclame-sau-organic/`)
+  - Cât costă Google Ads în 2027: buget, cost pe click și onorariul agenției (`/blog/cat-costa-google-ads/`)
+  - Cât costă o aplicație mobilă în 2027 și de ce diferă ofertele (`/blog/cat-costa-o-aplicatie-mobila/`)
+  - Cât costă un site web în România în 2027: prețuri și ce influențează costul (`/blog/cat-costa-un-site-web/`)
 - Filtrele pe teme, căutarea, rândul de stare și starea goală au ieșit împreună cu `blog.js`, pentru că la 3 ghiduri pe 2 teme nu ajută. Revin când sunt destule ghiduri publicate pe mai multe teme; markup-ul, stilurile și scriptul vechi sunt în commitul `2440661` (și în `pagina.html` / `pagina.js` din acest folder).
 - Ghidul recomandat („Cât costă un magazin online în 2027...”) nu se mai repetă în grilă, iar badge-ul „Publicat” a dispărut de pe carduri (data rămâne).
 - Din hero a ieșit punctul „Organizate pe cele 7 servicii ale noastre”, iar secțiunea de ghiduri are titlul „Ce mai poți citi acum”.

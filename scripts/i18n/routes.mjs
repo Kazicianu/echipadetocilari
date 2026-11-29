@@ -169,6 +169,18 @@ export const routes = [
     blogArticle: true,
   },
   {
+    ro: '/blog/cat-costa-google-ads/',
+    roFile: 'blog/cat-costa-google-ads/index.html',
+    labelRo: 'Cât costă Google Ads în 2027',
+    blogArticle: true,
+  },
+  {
+    ro: '/blog/cat-costa-o-aplicatie-mobila/',
+    roFile: 'blog/cat-costa-o-aplicatie-mobila/index.html',
+    labelRo: 'Cât costă o aplicație mobilă în 2027',
+    blogArticle: true,
+  },
+  {
     // Company details required by Law 365/2002 art. 5 and Law 31/1990 art. 74 (decided 23.11.2026). Not a service: no Service schema.
     ro: '/termeni-si-conditii/',
     en: '/en/terms-and-conditions/',

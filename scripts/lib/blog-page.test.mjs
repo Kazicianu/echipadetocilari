@@ -86,7 +86,7 @@ test('/blog/ shows only published guides, features one without repeating it and 
   assert.doesNotMatch(main, /WooCommerce/i, 'withdrawn platform never appears');
 });
 
-test('all eight published articles have valid routes, meta, 2027 annual titles, TOC anchors and shared layout', () => {
+test('all ten published articles have valid routes, meta, 2027 annual titles, TOC anchors and shared layout', () => {
   assert.deepEqual(
     articleRoutes.map((r) => r.ro),
     [
@@ -98,6 +98,8 @@ test('all eight published articles have valid routes, meta, 2027 annual titles, 
       '/blog/ce-inseamna-seo/',
       '/blog/promovare-pe-instagram-reclame-sau-organic/',
       '/blog/cat-costa-mentenanta-unui-site/',
+      '/blog/cat-costa-google-ads/',
+      '/blog/cat-costa-o-aplicatie-mobila/',
     ]
   );
 
@@ -108,6 +110,8 @@ test('all eight published articles have valid routes, meta, 2027 annual titles, 
     '/blog/ce-inseamna-seo/',
     '/blog/promovare-pe-instagram-reclame-sau-organic/',
     '/blog/cat-costa-mentenanta-unui-site/',
+    '/blog/cat-costa-google-ads/',
+    '/blog/cat-costa-o-aplicatie-mobila/',
   ]);
   for (const art of articleRoutes) {
     assert.equal('service' in art, false, `${art.ro}: not a service route`);
@@ -157,6 +161,8 @@ test('all eight published articles have valid routes, meta, 2027 annual titles, 
 
   assert.match(roPageMeta['/blog/cat-costa-un-magazin-online/'].title, /\b2027\b/);
   assert.match(roPageMeta['/blog/cat-costa-un-site-web/'].title, /\b2027\b/);
+  assert.match(roPageMeta['/blog/cat-costa-google-ads/'].title, /\b2027\b/);
+  assert.match(roPageMeta['/blog/cat-costa-o-aplicatie-mobila/'].title, /\b2027\b/);
 });
 
 test('blog and article CSS are mobile first, keep exact #fd8649 orange and place the header inside the top background', () => {
