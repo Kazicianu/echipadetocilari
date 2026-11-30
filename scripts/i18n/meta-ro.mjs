@@ -34,9 +34,9 @@ export const roPageMeta = {
       'Servicii SEO în București și în toată România, pentru Google și răspunsurile AI. Abonamente de la 299 €: local, național, magazin online și internațional.',
   },
   '/administrare-site/': {
-    title: 'Administrare și mentenanță site | WordPress',
+    title: 'Mentenanță site: 3 pachete de la 50 € | Echipa de Tocilari',
     description:
-      'Administrare site și mentenanță WordPress: actualizări, backup, securitate și conținut. Abonament lunar, ca site-ul să rămână rapid și în siguranță.',
+      'Mentenanță și administrare site WordPress, magazine online și site-uri în cod. Actualizări, backup zilnic, monitorizare și ore de modificări, de la 50 €/lună.',
   },
   '/contact/': {
     title: 'Contact | consultație marketing București',

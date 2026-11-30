@@ -75,9 +75,12 @@ export const routes = [
     enFile: 'en/website-maintenance/index.html',
     labelRo: 'Administrare site',
     labelEn: 'Website maintenance',
-    lcpImages: [{ href: '/wp-content/uploads/2022/04/daycare-hero-bg.png' }],
+    lcpImages: [
+      { href: '/wp-content/uploads/2024/03/administrare-site-echipa-de-tocilari-768x429.webp', media: '(max-width: 767px)' },
+      { href: '/wp-content/uploads/2024/03/administrare-site-echipa-de-tocilari-1024x573.webp', media: '(min-width: 768px)' },
+    ],
     preloadFonts: true,
-    service: { ro: 'Administrare site', en: 'Website maintenance' },
+    service: { ro: 'Mentenanță și administrare site', en: 'Website maintenance and management' },
   },
   {
     ro: '/contact/',
