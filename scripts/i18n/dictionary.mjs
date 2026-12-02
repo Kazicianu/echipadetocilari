@@ -1,11 +1,12 @@
 import { contactDictionary } from './contact-page.mjs';
 import { googleAdsDictionary } from './google-ads.mjs';
+import { maintenanceDictionary } from './maintenance.mjs';
 import { portfolioDictionary } from './portfolio.mjs';
 import { privacyPolicyDictionary } from './privacy-policy.mjs';
 import { termsDictionary } from './terms.mjs';
 import { seoServicesDictionary } from './seo-services.mjs';
 import { websiteDesignDictionary } from './website-design.mjs';
-export { contactDictionary, googleAdsDictionary, portfolioDictionary, privacyPolicyDictionary, seoServicesDictionary, termsDictionary, websiteDesignDictionary };
+export { contactDictionary, googleAdsDictionary, maintenanceDictionary, portfolioDictionary, privacyPolicyDictionary, seoServicesDictionary, termsDictionary, websiteDesignDictionary };
 
 /**
  * Page-only entries, keyed by the RO route. generate-en.mjs merges them with the
@@ -30,17 +31,7 @@ export const pageDictionaries = {
       'A simple first step: we look at what already runs on your side (site, campaigns, social media) and see what brings results and what does not. The budget goes up only when a channel shows it brings customers, not because everyone else does it.',
     ],
   ],
-  '/administrare-site/': [
-    ['Mentenanță site web și administrare site WordPress', 'Website maintenance and WordPress site management'],
-    [
-      'Mentenanța WordPress începe cu lucrurile pe care nu le vezi: platforma, temele și pluginurile apar în versiuni noi, iar o actualizare amânată lasă site-ul cu funcții vechi, probleme de compatibilitate și un risc în plus de securitate. În toate pachetele, actualizările, monitorizarea și backup-ul zilnic sunt făcute de noi, așa că ai o copie la care te poți întoarce dacă ceva nu merge. Mentenanța site-ului nu înlocuiește un proiect nou, ci păstrează în stare bună ce ai deja.',
-      'WordPress maintenance starts with what you do not see: the platform, themes and plugins get new versions, and a postponed update leaves your site with outdated features, compatibility problems and extra security risk. In every plan, updates, monitoring and the daily backup are handled by us, so you have a copy to go back to if something breaks. Maintenance does not replace a new project; it keeps what you already have in good shape.',
-    ],
-    [
-      '<strong>Cum alegi pachetul?</strong> Starter (50 € pe lună, 2 ore) se potrivește dacă site-ul se schimbă rar și vrei doar să fie la zi și monitorizat. Premium (75 € pe lună, 4 ore) adaugă modificări de design, util când ajustezi periodic paginile. Advanced (100 € pe lună, 6 ore) include și optimizarea vitezei site-ului, potrivită când paginile se încarcă greu sau ai multe imagini și pagini. Dacă nu ești sigur, ne spui ce platformă folosești și cât de des îți schimbi conținutul, iar împreună alegem varianta care are sens.',
-      '<strong>How do you choose a plan?</strong> Starter (50 EUR per month, 2 hours) fits if your site rarely changes and you just want it up to date and monitored. Premium (75 EUR per month, 4 hours) adds design changes, useful when you tweak pages regularly. Advanced (100 EUR per month, 6 hours) also includes site speed optimization, a good fit when pages load slowly or you have many images and pages. If you are not sure, tell us which platform you use and how often you change content, and we will pick the option that makes sense together.',
-    ],
-  ],
+  '/administrare-site/': maintenanceDictionary,
   '/agentie-google-ads/': googleAdsDictionary,
   '/contact/': contactDictionary,
   '/creare-site-web/': websiteDesignDictionary,
@@ -52,6 +43,7 @@ export const pageDictionaries = {
 
 /** Source files of the page dictionaries, for the sitemap <lastmod> of the EN pages. */
 export const pageDictionaryFiles = {
+  '/administrare-site/': 'scripts/i18n/maintenance.mjs',
   '/agentie-google-ads/': 'scripts/i18n/google-ads.mjs',
   '/contact/': 'scripts/i18n/contact-page.mjs',
   '/creare-site-web/': 'scripts/i18n/website-design.mjs',
@@ -1582,9 +1574,9 @@ export const enPageMeta = {
       'SEO services in Bucharest and across Romania, for Google and AI answers. Plans from €299: local, national, online shop and international.',
   },
   '/en/website-maintenance/': {
-    title: 'Website Management & Maintenance | WordPress Support',
+    title: 'Website Maintenance & Management, from €50/mo',
     description:
-      'WordPress website management: updates, backups, security, and content. A monthly retainer so your site stays fast and safe.',
+      'Website maintenance and management: updates, backups and edits handled by us for WordPress, Shopify stores and custom-coded sites. From €50 a month.',
   },
   '/en/contact/': {
     title: 'Contact | Free Digital Marketing Consultation',

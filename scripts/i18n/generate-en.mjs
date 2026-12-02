@@ -22,6 +22,7 @@ import { faqPage, organization, service, visibleDateModified, webPage, website }
 import { extractGoogleAdsFaqs, extractHomeFaqs } from '../lib/faq.mjs';
 import { normalizeSocialMeta } from '../lib/social-meta.mjs';
 import { answeredFaqs } from '../lib/website-seo.mjs';
+import { maintenanceOfferCatalog } from '../lib/maintenance-seo.mjs';
 
 /**
  * Longest phrase first, so "Servicii SEO" wins over "Servicii".
@@ -92,16 +93,21 @@ function schemasFor(route, meta, site, html) {
   if (route.en === '/en/website-design/') list.push(faqPage(answeredFaqs(extractHomeFaqs(html))));
   if (route.en === '/en/seo-services/') list.push(faqPage(answeredFaqs(extractHomeFaqs(html))));
   if (route.en === '/en/google-ads-agency/') list.push(faqPage(extractGoogleAdsFaqs(html)));
+  if (route.en === '/en/website-maintenance/') list.push(faqPage(extractHomeFaqs(html)));
   if (route.service) {
-    list.push(
-      service({
-        site,
-        lang: 'en',
-        name: route.service.en,
-        description: meta?.description,
-        url: route.en,
-      })
-    );
+    const serviceSchema = service({
+      site,
+      lang: 'en',
+      name: route.service.en,
+      description: meta?.description,
+      url: route.en,
+    });
+    if (route.en === '/en/website-maintenance/') {
+      serviceSchema.hasOfferCatalog = maintenanceOfferCatalog({
+        html, site, url: route.en, serviceName: route.service.en,
+      });
+    }
+    list.push(serviceSchema);
   }
   return list;
 }

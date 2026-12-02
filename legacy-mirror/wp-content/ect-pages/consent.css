@@ -103,6 +103,9 @@ html.ect-consent-open body { padding-bottom: var(--ect-consent-space, 0px); }
 .ect-consent .ect-consent__link:visited,
 .ect-consent .ect-consent__link:hover,
 .ect-consent .ect-consent__link:focus {
+  display: inline-block;
+  padding: 13px 0;
+  margin: -13px 0;
   color: rgb(37, 37, 34);
   text-decoration: underline;
   text-underline-offset: 2px;

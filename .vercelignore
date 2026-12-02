@@ -11,6 +11,7 @@ docs
 Screaming Frog files
 .audit
 .claude
+.agents
 .cursor
 .vscode
 AGENTS.md

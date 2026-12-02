@@ -5,10 +5,14 @@
 .ect-contact-status[data-state="success"] { color: #166534; background: #f0fdf4; }
 .ect-contact-status[data-state="sending"] { color: #334155; background: #f8fafc; }
 .ect-contact-privacy { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: #55555e; }
-[data-ect-contact] .ect-contact-privacy a { color: #27272d; text-decoration: underline; text-decoration-color: #fd8649; text-underline-offset: 3px; overflow-wrap: anywhere; }
+[data-ect-contact] .ect-contact-privacy a { display: inline-block; padding: 13px 0; margin: -13px 0; color: #27272d; text-decoration: underline; text-decoration-color: #fd8649; text-underline-offset: 3px; overflow-wrap: anywhere; }
 [data-ect-contact] .ect-contact-privacy a:focus-visible { outline: 3px solid #27272d; outline-offset: 4px; }
 .ect-contact-fallback { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
-.ect-contact-fallback a { text-decoration: underline; overflow-wrap: anywhere; }
+.ect-contact-fallback a { display: inline-block; padding: 13px 0; margin: -13px 0; text-decoration: underline; overflow-wrap: anywhere; }
 .ect-contact-challenge { margin-top: 14px; }
 [data-ect-contact][aria-busy="true"] button[type="submit"] { opacity: .65; cursor: wait; }
-[data-ect-contact] .elementor-field-textual { min-height: 44px; }
+[data-ect-contact] .elementor-field-textual { min-height: 44px; border: 1px solid #c9c9cf; }
+[data-ect-contact] .elementor-field-textual::placeholder { color: #55555e; opacity: 1; }
+[data-ect-contact] .elementor-field-textual:focus-visible { outline: 3px solid #27272d; outline-offset: 2px; border-color: #27272d; }
+[data-ect-contact] .elementor-field-textual[aria-invalid="true"] { border-color: #9b1c1c; background: #fff8f8; }
+.ect-field-error { width: 100%; margin: 6px 0 0; padding: 6px 10px; border: 1px solid #f5c2c2; border-radius: 6px; background: #fff1f1; color: #9b1c1c; font-size: 13px; line-height: 1.45; }

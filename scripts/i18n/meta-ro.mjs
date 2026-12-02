@@ -34,9 +34,9 @@ export const roPageMeta = {
       'Servicii SEO în București și în toată România, pentru Google și răspunsurile AI. Abonamente de la 299 €: local, național, magazin online și internațional.',
   },
   '/administrare-site/': {
-    title: 'Administrare și mentenanță site | WordPress',
+    title: 'Mentenanță și administrare site, de la 50 €/lună',
     description:
-      'Administrare site și mentenanță WordPress: actualizări, backup, securitate și conținut. Abonament lunar, ca site-ul să rămână rapid și în siguranță.',
+      'Mentenanță și administrare site: actualizări, backup și modificări făcute de noi, pentru WordPress, magazine online și site-urile noastre. De la 50 € pe lună.',
   },
   '/contact/': {
     title: 'Contact | consultație marketing București',

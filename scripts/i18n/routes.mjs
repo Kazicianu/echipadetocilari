@@ -75,7 +75,7 @@ export const routes = [
     enFile: 'en/website-maintenance/index.html',
     labelRo: 'Administrare site',
     labelEn: 'Website maintenance',
-    lcpImages: [{ href: '/wp-content/uploads/2022/04/daycare-hero-bg.png' }],
+    lcpImages: [{ href: '/wp-content/uploads/2024/03/administrare-site-echipa-de-tocilari.webp' }],
     preloadFonts: true,
     service: { ro: 'Administrare site', en: 'Website maintenance' },
   },

@@ -38,6 +38,9 @@
     },
   };
 
+  const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+  const PHONE_RE = /^[+\d\s().\/#*=-]+(?:\s*(?:ext|int|interior)\.?\s*\d{1,6})?$/i;
+
   function state(form) {
     if (!forms.has(form)) forms.set(form, { startedAt: Date.now(), widget: null, token: '', busy: false });
     return forms.get(form);
@@ -48,6 +51,75 @@
     target.textContent = (copy[form.dataset.ectContact] || copy.ro)[key] || copy.ro.unavailable;
     target.dataset.state = kind;
     if (focus) target.focus({ preventScroll: true });
+  }
+
+  function clearFieldError(field) {
+    if (!field || typeof field.removeAttribute !== 'function') return;
+    field.removeAttribute('aria-invalid');
+    const errId = field.getAttribute('aria-describedby');
+    if (errId && errId.startsWith('ect-err-')) field.removeAttribute('aria-describedby');
+    const group = typeof field.closest === 'function' ? (field.closest('.elementor-field-group') || field.parentElement) : null;
+    group?.querySelector?.('.ect-field-error')?.remove();
+  }
+
+  function clearAllErrors(form) {
+    if (typeof form.querySelectorAll !== 'function') return;
+    form.querySelectorAll('[aria-invalid="true"]').forEach((field) => clearFieldError(field));
+    form.querySelectorAll('.ect-field-error').forEach((node) => node.remove());
+  }
+
+  function setFieldError(form, field, key) {
+    if (!field || typeof field.setAttribute !== 'function') return;
+    const lang = copy[form.dataset.ectContact] || copy.ro;
+    const text = lang[key] || lang.invalid;
+    const errId = `ect-err-${field.name || 'field'}`;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', errId);
+    const group = typeof field.closest === 'function' ? (field.closest('.elementor-field-group') || field.parentElement) : null;
+    if (!group || typeof document.createElement !== 'function') return;
+    let node = group.querySelector?.('.ect-field-error');
+    if (!node) {
+      node = document.createElement('p');
+      node.className = 'ect-field-error';
+      node.id = errId;
+      group.append(node);
+    }
+    node.textContent = text;
+  }
+
+  function fieldRuleError(field) {
+    const name = field.name;
+    const value = String(field.value || '').trim();
+    if (name === 'name') return value.length < 2 || value.length > 120 ? 'invalid_name' : '';
+    if (name === 'company') return value.length > 160 ? 'invalid_company' : '';
+    if (name === 'email') return value.length < 3 || value.length > 254 || !EMAIL_RE.test(value) ? 'invalid_email' : '';
+    if (name === 'phone') {
+      return value.length < 5 || value.length > 40 || !PHONE_RE.test(value) || value.replace(/\D/g, '').length < 5 ? 'invalid_phone' : '';
+    }
+    if (name === 'message') return value.length < 10 || value.length > 5000 ? 'invalid_message' : '';
+    return '';
+  }
+
+  function validateForm(form) {
+    if (typeof form.querySelectorAll !== 'function') return form.reportValidity();
+    clearAllErrors(form);
+    const inputs = [...form.querySelectorAll('input[name], textarea[name]')].filter((el) => ['name', 'company', 'email', 'phone', 'message'].includes(el.name));
+    if (!inputs.length) return form.reportValidity();
+    let firstField = null;
+    let firstKey = '';
+    for (const field of inputs) {
+      const errKey = fieldRuleError(field);
+      if (errKey) {
+        setFieldError(form, field, errKey);
+        if (!firstField) { firstField = field; firstKey = errKey; }
+      }
+    }
+    if (firstField) {
+      status(form, firstKey, 'error', false);
+      firstField.focus();
+      return false;
+    }
+    return true;
   }
 
   async function config() {
@@ -123,7 +195,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     const current = state(form);
-    if (current.busy || !form.reportValidity()) return;
+    if (current.busy || !validateForm(form)) return;
     current.busy = true;
     form.setAttribute('aria-busy', 'true');
     const button = form.querySelector('button[type="submit"]');
@@ -164,9 +236,14 @@
         const key = fieldKey in copy.ro ? fieldKey : ['invalid', 'challenge', 'rate_limit', 'timing', 'delivery'].includes(result.error) ? result.error : 'unavailable';
         status(form, key, 'error', true);
         if (result.error === 'timing') current.startedAt = Date.now();
-        if (result.field) form.elements.namedItem(result.field)?.focus();
+        if (result.field) {
+          const invalidField = form.elements?.namedItem?.(result.field);
+          if (invalidField && key.startsWith('invalid_')) setFieldError(form, invalidField, key);
+          invalidField?.focus?.();
+        }
       } else {
         form.reset();
+        clearAllErrors(form);
         current.startedAt = Date.now();
         current.fingerprint = null;
         status(form, 'success', 'success', true);
@@ -186,6 +263,15 @@
 
   document.querySelectorAll('[data-ect-contact]').forEach((form) => {
     state(form);
+    if (typeof form.querySelectorAll === 'function') {
+      form.noValidate = true;
+      form.addEventListener('input', (event) => {
+        const field = event.target;
+        if (field && field.getAttribute?.('aria-invalid') === 'true' && !fieldRuleError(field)) {
+          clearFieldError(field);
+        }
+      });
+    }
     // Start the challenge when visitors reach or focus the form, without blocking the page.
     form.addEventListener('focusin', () => { prepare(form).catch(() => {}); });
     if ('IntersectionObserver' in window) {
