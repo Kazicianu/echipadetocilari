@@ -12,7 +12,12 @@
 //
 // Options: --playwright=<dir with node_modules/playwright> (the repo has no Playwright dependency),
 //          --ffmpeg=<dir with ffmpeg.exe> (or FFMPEG_DIR), --seconds=6, --fps=60, --settle=2500 (ms of page time before frame 0),
-//          --scroll=<px per second of wheel input> (default desktop 520, mobile 420), --max-bytes=1000000.
+//          --scroll=<px per second of wheel input> (default desktop 520, mobile 420), --max-bytes=1000000,
+//          --scroll-mode=wheel|smooth (default wheel; smooth drives window.scrollTo along a C2 ease-in/glide/ease-out curve
+//                             so native-scroll pages with heavy WebGL never stutter from wall-clock compositor scroll physics),
+//          --hold-start=<ms>  (smooth mode: calm intro before scrolling, default 550),
+//          --hold-end=<ms>    (smooth mode: calm rest at the end, default 450),
+//          --distance=<px>    (smooth mode: total scroll distance in CSS px; default scroll * moving seconds).
 // Heavy WebGL pages (e.g. a Spline 3D model):
 //          --chrome-args=a,b  extra Chrome flags (comma separated), added after the built-in ones. For WebGL in headless Chrome use
 //                             --chrome-args=--use-angle=swiftshader-webgl,--enable-unsafe-swiftshader,--ignore-gpu-blocklist
@@ -56,6 +61,11 @@ const fps = Number(args.fps ?? 60);
 const seconds = Number(args.seconds ?? 6);
 const settle = Number(args.settle ?? 2500);
 const scrollPerSecond = Number(args.scroll ?? vp.scroll);
+const scrollMode = args['scroll-mode'] ?? 'wheel';
+if (!['wheel', 'smooth'].includes(scrollMode)) throw new Error(`Unknown --scroll-mode: ${scrollMode}`);
+const holdStartMs = Number(args['hold-start'] ?? (scrollMode === 'smooth' ? 550 : 0));
+const holdEndMs = Number(args['hold-end'] ?? (scrollMode === 'smooth' ? 450 : 0));
+const explicitDistance = args.distance !== undefined ? Number(args.distance) : null;
 const maxBytes = Number(args['max-bytes'] ?? 1_000_000);
 const extraChromeArgs = args['chrome-args'] ? args['chrome-args'].split(',').map(a => a.trim()).filter(Boolean) : [];
 const readyExpression = args.ready;
@@ -132,22 +142,59 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await page.clock.runFor(settle);
   if (readyExpression) await waitUntilReady(page);
-  await page.mouse.move(clip.width / 2, clip.height / 2);
+  // Pause the fake clock before capturing frames: clock.install() leaves real-time sync running, so slow WebGL screenshots would otherwise advance page time ~15-20x too fast.
+  const pausedAt = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(pausedAt);
+  // In smooth mode, do not dispatch a synthetic mouse move (keeps 3D pointer-tracking scenes facing straight ahead and avoids accidental hover states while scrolling);
+  // advance 2 calm frames before f0000 so WebGL / Framer finish any post-pause frame cleanly.
+  if (scrollMode === 'smooth') {
+    await page.clock.runFor(34);
+  } else {
+    await page.mouse.move(clip.width / 2, clip.height / 2);
+  }
+
+  // C2 smooth ease-in / steady glide / ease-out curve (cosine-blended velocity ramp over fraction r at each end).
+  function smoothProgress(u, r = 0.14) {
+    if (u <= 0) return 0;
+    if (u >= 1) return 1;
+    const area = 1 - r;
+    if (u < r) return (0.5 * u - (r / (2 * Math.PI)) * Math.sin((Math.PI * u) / r)) / area;
+    if (u <= 1 - r) return (u - 0.5 * r) / area;
+    const w = 1 - u;
+    return 1 - (0.5 * w - (r / (2 * Math.PI)) * Math.sin((Math.PI * w) / r)) / area;
+  }
 
   const total = Math.round(fps * seconds);
-  const step = 1000 / fps;
+  const totalMs = seconds * 1000;
+  const maxScroll = await page.evaluate(() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+  const moveMs = Math.max(1, totalMs - holdStartMs - holdEndMs);
+  const targetDistance = Math.min(maxScroll, explicitDistance ?? (scrollPerSecond * (moveMs / 1000)));
   const wheelPerFrame = scrollPerSecond / fps;
   let pending = 0;
+  let elapsedMs = 0;
+  let lastScrollY = -1;
   for (let i = 0; i < total; i += 1) {
     const file = path.join(frames, `f${String(i).padStart(4, '0')}.png`);
     await page.screenshot({ path: file, clip: { x: 0, y: 0, ...clip }, animations: 'allow' });
-    pending += wheelPerFrame;
-    if (pending >= 1) {
-      const delta = Math.floor(pending);
-      pending -= delta;
-      await page.mouse.wheel(0, delta);
+    const nextMs = Math.round(((i + 1) * 1000) / fps);
+    const deltaMs = nextMs - elapsedMs;
+    elapsedMs = nextMs;
+    if (scrollMode === 'smooth') {
+      const u = (nextMs - holdStartMs) / moveMs;
+      const nextY = Math.round(targetDistance * smoothProgress(u));
+      if (nextY !== lastScrollY) {
+        await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), nextY);
+        lastScrollY = nextY;
+      }
+    } else {
+      pending += wheelPerFrame;
+      if (pending >= 1) {
+        const delta = Math.floor(pending);
+        pending -= delta;
+        await page.mouse.wheel(0, delta);
+      }
     }
-    await page.clock.runFor(step);
+    await page.clock.runFor(deltaMs);
   }
   await context.close();
   if (offsite.length) console.warn(`Blocked off-site requests (${offsite.length}):\n  ${[...new Set(offsite)].slice(0, 10).join('\n  ')}`);
